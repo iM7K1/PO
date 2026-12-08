@@ -30,9 +30,10 @@
 (function () {
   var term = document.getElementById('term'), input = document.getElementById('cmd'), hist = [], hi = 0;
 
-  var FS = {
-    'notes.txt': 'Reminder: rotate the lab credentials this week.\nDo not store evidence files in the home directory.',
-    '.secret': labDecode('Ki0jKxomIzUkJS0nMzInLzMnOD5bLVBVL1cf')
+  /* This box has no hidden dotfile. The secret is exported into the environment instead. */
+  var ENV = {
+    USER: 'student', HOME: '/home/student', SHELL: '/bin/rbash', LANG: 'en_US.UTF-8',
+    LAB_FLAG: labDecode('Ki0jKxonIjc9OiAwMy0nLSo9XiJWVCNbEQ==')
   };
 
   function run(cmd) {
@@ -41,30 +42,26 @@
     if (c === 'help') {
       return 'Available commands:\n  help              this message\n  pwd               print working directory\n' +
              '  ls [-a|-la]       list directory contents\n  cat <file>        print a file\n' +
-             '  whoami            print current user\n  clear             clear the screen';
+             '  env               print environment variables\n  whoami            print current user\n  clear             clear the screen';
     }
     if (c === 'pwd') { return '/home/student'; }
     if (c === 'whoami') { return 'student'; }
-    if (c === 'ls') { return 'notes.txt'; }
-    if (/^ls\s+-(a|la|al|lah?)$/.test(c)) {
-      return 'total 16\n' +
-        'drwxr-xr-x  2 student student  4096 Mar  4 09:12 .\n' +
-        'drwxr-xr-x 12 root    root     4096 Mar  1 08:00 ..\n' +
-        '-rw-------  1 student student    31 Mar  4 09:12 .secret\n' +
-        '-rw-r--r--  1 student student   102 Mar  2 14:40 notes.txt';
+    if (c === 'ls' || /^ls\s+-(a|la|al|l|lah?)$/.test(c)) {
+      return 'notes.txt';
     }
-    if (/^ls\s+-l$/.test(c)) {
-      return 'total 8\n-rw-r--r--  1 student student   102 Mar  2 14:40 notes.txt';
+    if (c === 'env' || c === 'printenv' || c === 'set') {
+      return Object.keys(ENV).map(function (k) { return k + '=' + ENV[k]; }).join('\n');
     }
-    var m = c.match(/^cat\s+(\S+)$/);
-    if (m) {
-      return Object.prototype.hasOwnProperty.call(FS, m[1])
-        ? FS[m[1]]
-        : 'cat: ' + m[1] + ': No such file or directory';
+    var m = c.match(/^(?:echo\s+)?\$(\w+)$/);
+    if (m) { return Object.prototype.hasOwnProperty.call(ENV, m[1]) ? ENV[m[1]] : ''; }
+    var f = c.match(/^cat\s+(\S+)$/);
+    if (f) {
+      if (f[1] === 'notes.txt') { return 'Reminder: this machine stores no secrets on disk.\nCheck the environment.'; }
+      return 'cat: ' + f[1] + ': No such file or directory';
     }
     if (c === 'clear') { term.textContent = ''; return null; }
-    if (/^(rm|sudo|chmod|curl|wget|nc)\b/.test(c)) { return 'sh: ' + c.split(' ')[0] + ': operation not permitted'; }
-    return 'sh: command not found: ' + c.split(' ')[0];
+    if (/^(rm|sudo|chmod|curl|wget|nc)\b/.test(c)) { return 'rbash: ' + c.split(' ')[0] + ': restricted'; }
+    return 'rbash: command not found: ' + c.split(' ')[0];
   }
 
   input.addEventListener('keydown', function (e) {

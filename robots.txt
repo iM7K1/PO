@@ -1,6 +1,6 @@
 # lab.local - crawler directives
 User-agent: *
-Disallow: /archive/backup-2019/
+Disallow: /private/old-site/
 Disallow: /admin/
 Allow: /
 

@@ -20,7 +20,7 @@ function reveal() {
   if (!el) { return; }
   el.style.display = 'block';
   el.textContent = 'Script executed in the page context. ' +
-    labDecode('Ki0jKxowKScuKSI2KSU9LS0nPjU9WidRVSBTEQ==');
+    labDecode('Ki0jKxo6PzI9LTU2PiggOTUnM1ggWlUjXBw=');
 }
 </script>
 </head>
@@ -30,37 +30,38 @@ function reveal() {
 
   <div class="page">
     <h1>Course Search</h1>
-    <p class="sub-t">Results are written straight into the page, with no output encoding.</p>
+    <p class="sub-t">Your last query is reflected back into the search box value, with no encoding.</p>
 
     <form method="get" action="search.html">
-      <div class="row">
-        <input type="text" name="q" id="q" class="mono" placeholder="search term" aria-label="query">
+      <div class="row" id="formrow">
+<script>
+/* Reflected into an ATTRIBUTE this time: the value is placed inside value="...". */
+(function () {
+  var q = labParam('q', '');
+  document.write('<input type="text" name="q" class="mono" value="' + q +
+    '" aria-label="query" style="flex:1">');
+})();
+</script>
         <button class="btn send" type="submit">Search</button>
       </div>
     </form>
 
-    <div id="results">
-<script>
-/* Reflected, unencoded — this is the vulnerability under test. */
-(function () {
-  var q = labParam('q');
-  if (q !== null) {
-    document.write('<p>You searched for: ' + q + '</p>');
-    document.write('<p style="color:#8fa6b5">No courses matched your query.</p>');
-  }
-})();
-</script>
-    </div>
-
+    <p style="font-size:.88rem;color:var(--mut)" id="results"></p>
     <div id="flag" class="flagbox" style="display:none"></div>
 
-    <p class="note">A correct fix encodes the value for the context it lands in, instead of trusting it.</p>
+    <p class="note">Your text sits inside a quoted attribute. To run code you must first break out of that
+       attribute, then add an element or handler that executes.</p>
     <a class="back" href="index.html">&larr; Back to the lab</a>
   </div>
 </div>
 <script>
-document.getElementById('q').value = labParam('q', '');
-if (xssFired) { reveal(); }
+(function () {
+  var q = labParam('q');
+  if (q !== null && q !== '') {
+    document.getElementById('results').textContent = 'No courses matched your query.';
+  }
+  if (xssFired) { reveal(); }
+})();
 </script>
 </body>
 </html>

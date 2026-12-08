@@ -15,20 +15,17 @@
     <h1>Welcome to the Training Portal</h1>
     <p class="sub-t">Session: <span class="mono">guest</span> &middot; Role: <span class="mono">read-only</span></p>
 
-    <p>There is nothing confidential on this page. Course material is published separately,
-       and administrative tools are not available to guest accounts.</p>
+    <p id="status">Loading&hellip;</p>
 
-    <!--
-      TODO: remove before release.
-      Internal audit marker for the security review: FLAG{HIDDEN_COMMENT_A3F91C}
-      Owner: web-team. Ticket: SEC-118.
-    -->
+    <!-- Nothing hidden in this HTML. The behaviour lives in the linked script. -->
 
-    <p class="note">Tip for the exercise: a rendered page and the response body are not the same thing.
-       Use your browser's <em>View Page Source</em> (Ctrl/Cmd&#8209;U) on this page.</p>
+    <p class="note">The page comment is empty this time. The welcome text is written by a script the page
+       loads &mdash; open that script file directly and read it.</p>
 
     <a class="back" href="index.html">&larr; Back to the lab</a>
   </div>
 </div>
+<!-- the behaviour (and the marker) is in this linked file: -->
+<script src="assets/portal.js"></script>
 </body>
 </html>

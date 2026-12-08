@@ -26,8 +26,8 @@
     <pre id="out">// the query built on the server is echoed here for teaching purposes</pre>
     <div id="flag" class="flagbox" style="display:none"></div>
 
-    <p class="note">The backend builds the statement as
-      <span class="mono">"... WHERE username='" + u + "' AND password='" + p + "'"</span>.</p>
+    <p class="note">This console does not accept the <span class="mono">--</span> comment trick. Make the WHERE
+      clause always true instead, so every row matches and the first user (admin) is returned.</p>
     <a class="back" href="index.html">&larr; Back to the lab</a>
   </div>
 </div>
@@ -39,15 +39,18 @@
   document.getElementById('p').value = p || '';
 
   var query = "SELECT id, role FROM users WHERE username='" + u + "' AND password='" + (p || '') + "'";
-  var commented = /^\s*admin'\s*(--|#)/i.test(u);
-  var tautology = /'\s*or\s*'?1'?\s*=\s*'?1/i.test(u) || /'\s*or\s*1\s*=\s*1/i.test(u);
-  var bypassed = commented || tautology;
+  /* This build strips inline comments, so admin'-- no longer works; a tautology still does. */
+  var tautology = /'\s*or\s*'?1'?\s*=\s*'?1/i.test(u) || /'\s*or\s*1\s*=\s*1/i.test(u) ||
+                  /'\s*or\s*'[^']*'\s*=\s*'[^']*/i.test(u);
+  var commentOnly = /^\s*admin'\s*(--|#)/i.test(u) && !tautology;
 
   var verdict;
-  if (bypassed) {
-    verdict = '-- the injected ' + (commented ? 'comment' : 'tautology') +
-              ' removed the password condition from the WHERE clause\n' +
-              '1 row returned: (1, "admin")\n\nLogin successful. Welcome, admin.';
+  if (tautology) {
+    verdict = '-- the OR tautology makes every row match; the first user is returned\n' +
+              'rows returned: all (3)\nFirst row: (1, "admin")\n\nLogin successful. Welcome, admin.';
+  } else if (commentOnly) {
+    verdict = '-- inline comments are stripped by this console, so the password check still runs\n' +
+              '0 rows returned.\n\nLogin failed. (Hint: a tautology does not rely on a comment.)';
   } else if (u === 'demo' && p === 'demo') {
     verdict = '1 row returned: (7, "demo")\n\nLogin successful. Welcome, demo.';
   } else {
@@ -55,10 +58,10 @@
   }
   document.getElementById('out').textContent = query + '\n\n' + verdict;
 
-  if (bypassed) {
+  if (tautology) {
     var f = document.getElementById('flag');
     f.style.display = 'block';
-    f.textContent = labDecode('Ki0jKxojOTUqMyM7PCAxPz4xPS0rM1MnWVIkVBw=');
+    f.textContent = labDecode('Ki0jKxoxPS0rMzUjOTUtIC4lNT5UKlZSKVIf');
   }
 })();
 </script>

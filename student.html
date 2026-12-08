@@ -13,7 +13,7 @@
 
   <div class="page">
     <h1>Student Portal API</h1>
-    <p class="sub-t">GET /api/student &middot; signed in as record <span class="mono">201</span></p>
+    <p class="sub-t">GET /api/student &middot; signed in as record <span class="mono">305</span></p>
 
     <form method="get" action="student.html">
       <div class="row">
@@ -23,7 +23,7 @@
     </form>
 
     <pre id="out"></pre>
-    <p class="note">Compare this with the billing API. Same flaw, but the exposed data is personal.</p>
+    <p class="note">Same idea as the billing API. The exposed neighbour is not always the next number up.</p>
     <a class="back" href="index.html">&larr; Back to the lab</a>
   </div>
 </div>
@@ -34,9 +34,9 @@
   var body;
   if (id === '305') {
     body = { id: 305, name: 'demo student', major: 'Computer Science', gpa: 3.4, advisor: 'A. Nasser' };
-  } else if (id === '306') {
-    body = { id: 306, name: 'other student', major: 'Cybersecurity', gpa: 3.9, advisor: 'M. Saleh',
-             private_note: labDecode('Ki0jKxowKSItPiU9ICQjJz5TKVdWKlQf') };
+  } else if (id === '304') {
+    body = { id: 304, name: 'other student', major: 'Cybersecurity', gpa: 3.9, advisor: 'M. Saleh',
+             private_note: labDecode('Ki0jKxoyPiQ0MzMnLy4wKD5VKVJSLlQf') };
   } else {
     body = { error: 'record not found', id: id };
   }
