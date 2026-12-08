@@ -1,9 +1,10 @@
 # Web Security CTF (offline lab)
 
-Browser-only labs. No internet, no real target. Same ten vulnerability types,
-different places the flag hides.
+Browser-only labs. No internet, no real target. Same ten vulnerability types
+each round; the flag hides a different way and the latest round adds an extra step.
 
-- Root     = Round 3  (same 10 questions, flag hidden a different way each time)
+- Root     = Round 4  (HARDER: filter / double-decode / non-obvious id on every challenge)
+- round3/  = Round 3  (same 10 questions, flag hidden a different way)
 - round2/  = Round 2  (same 10 questions, new scenarios)
 
 ## Run on Kali
@@ -12,23 +13,24 @@ different places the flag hides.
     cd PO
     python3 -m http.server 8765
 
-Open Round 3:  http://127.0.0.1:8765/
-Open Round 2:  http://127.0.0.1:8765/round2/
+    Round 4:  http://127.0.0.1:8765/
+    Round 3:  http://127.0.0.1:8765/round3/
+    Round 2:  http://127.0.0.1:8765/round2/
 
 Stop with Ctrl+C.
 
-## Round 3 twists (same questions, new solution path)
+## Round 4 (harder) — same questions, one extra step each
 
-    01 View Source     flag is in assets/portal.js, not a page comment
-    02 Invoice IDOR    exposed receipt is 7000 (the one before yours)
-    03 Base64          blob hidden in a data-note attribute
-    04 SQL Injection   admin'-- is blocked; use  ' OR '1'='1
-    05 Terminal        no dotfile; flag is in an env var (env)
-    06 SSRF            /internal/flag gone; find /internal/admin-token
-    07 Reflected XSS   reflected inside value="..."; break out of the attribute
-    08 Robots.txt      disallowed path is /private/old-site/
-    09 CSRF            GET is rejected; attacker page auto-submits a POST form
-    10 Student IDOR    exposed record is 304 (the one before yours)
+    01 View Source     flag in assets/portal.js, but base64-encoded
+    02 Invoice IDOR    exposed id is non-adjacent (follow related_ref -> 4096)
+    03 Base64          data-note is encoded twice; decode twice
+    04 SQL Injection   --  blocked AND a WAF blocks space-padded OR; use '/**/OR/**/'1'='1 or '||'1'='1
+    05 Terminal        flag is a base64 env var (env -> decode)
+    06 SSRF            127.0.0.1 and localhost blocked; use 0.0.0.0 / [::1] / 2130706433
+    07 Reflected XSS   <script and onerror filtered; use "><svg onload=alert(1)>
+    08 Robots.txt      flag is inside export.sql.bak, not the directory index
+    09 CSRF            GET rejected (405); attacker page auto-submits a POST form
+    10 Student IDOR    exposed id is non-adjacent (follow lab_partner_id -> 288)
 
 ## Reset
 

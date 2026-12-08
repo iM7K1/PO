@@ -33,7 +33,7 @@
   /* This box has no hidden dotfile. The secret is exported into the environment instead. */
   var ENV = {
     USER: 'student', HOME: '/home/student', SHELL: '/bin/rbash', LANG: 'en_US.UTF-8',
-    LAB_FLAG: labDecode('Ki0jKxonIjc9OiAwMy0nLSo9XiJWVCNbEQ==')
+    LAB_FLAG_B64: btoa(labDecode('Ki0jKxonIjc9OiAwMy0nLSo9XiJWVCNbEQ=='))
   };
 
   function run(cmd) {
@@ -56,7 +56,7 @@
     if (m) { return Object.prototype.hasOwnProperty.call(ENV, m[1]) ? ENV[m[1]] : ''; }
     var f = c.match(/^cat\s+(\S+)$/);
     if (f) {
-      if (f[1] === 'notes.txt') { return 'Reminder: this machine stores no secrets on disk.\nCheck the environment.'; }
+      if (f[1] === 'notes.txt') { return 'Reminder: this machine stores no secrets on disk.\nCheck the environment; the value there is base64.'; }
       return 'cat: ' + f[1] + ': No such file or directory';
     }
     if (c === 'clear') { term.textContent = ''; return null; }

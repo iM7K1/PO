@@ -23,7 +23,7 @@
     </form>
 
     <pre id="out"></pre>
-    <p class="note">Same idea as the billing API. The exposed neighbour is not always the next number up.</p>
+    <p class="note">The neighbours of 305 are empty. Your own record points at a lab partner &mdash; follow it.</p>
     <a class="back" href="index.html">&larr; Back to the lab</a>
   </div>
 </div>
@@ -33,9 +33,10 @@
   document.getElementById('idf').value = id;
   var body;
   if (id === '305') {
-    body = { id: 305, name: 'demo student', major: 'Computer Science', gpa: 3.4, advisor: 'A. Nasser' };
-  } else if (id === '304') {
-    body = { id: 304, name: 'other student', major: 'Cybersecurity', gpa: 3.9, advisor: 'M. Saleh',
+    body = { id: 305, name: 'demo student', major: 'Computer Science', gpa: 3.4,
+             advisor: 'A. Nasser', lab_partner_id: 288 };
+  } else if (id === '288') {
+    body = { id: 288, name: 'other student', major: 'Cybersecurity', gpa: 3.9, advisor: 'M. Saleh',
              private_note: labDecode('Ki0jKxoyPiQ0MzMnLy4wKD5VKVJSLlQf') };
   } else {
     body = { error: 'record not found', id: id };

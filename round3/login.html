@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff Login</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lab.js"></script>
+</head>
+<body>
+<div class="app">
+  <script>labUrlBar('/login');</script>
+
+  <div class="page">
+    <h1>Staff Login</h1>
+    <p class="sub-t">Legacy portal &middot; authentication by direct string concatenation</p>
+
+    <form method="get" action="login.html">
+      <div class="row"><input type="text" name="username" id="u" class="mono" placeholder="username" autocomplete="off"></div>
+      <div class="row">
+        <input type="password" name="password" id="p" class="mono" placeholder="password" autocomplete="off">
+        <button class="btn send" type="submit">Log in</button>
+      </div>
+    </form>
+
+    <pre id="out">// the query built on the server is echoed here for teaching purposes</pre>
+    <div id="flag" class="flagbox" style="display:none"></div>
+
+    <p class="note">This console does not accept the <span class="mono">--</span> comment trick. Make the WHERE
+      clause always true instead, so every row matches and the first user (admin) is returned.</p>
+    <a class="back" href="index.html">&larr; Back to the lab</a>
+  </div>
+</div>
+<script>
+(function () {
+  var u = labParam('username'), p = labParam('password');
+  if (u === null) { return; }
+  document.getElementById('u').value = u;
+  document.getElementById('p').value = p || '';
+
+  var query = "SELECT id, role FROM users WHERE username='" + u + "' AND password='" + (p || '') + "'";
+  /* This build strips inline comments, so admin'-- no longer works; a tautology still does. */
+  var tautology = /'\s*or\s*'?1'?\s*=\s*'?1/i.test(u) || /'\s*or\s*1\s*=\s*1/i.test(u) ||
+                  /'\s*or\s*'[^']*'\s*=\s*'[^']*/i.test(u);
+  var commentOnly = /^\s*admin'\s*(--|#)/i.test(u) && !tautology;
+
+  var verdict;
+  if (tautology) {
+    verdict = '-- the OR tautology makes every row match; the first user is returned\n' +
+              'rows returned: all (3)\nFirst row: (1, "admin")\n\nLogin successful. Welcome, admin.';
+  } else if (commentOnly) {
+    verdict = '-- inline comments are stripped by this console, so the password check still runs\n' +
+              '0 rows returned.\n\nLogin failed. (Hint: a tautology does not rely on a comment.)';
+  } else if (u === 'demo' && p === 'demo') {
+    verdict = '1 row returned: (7, "demo")\n\nLogin successful. Welcome, demo.';
+  } else {
+    verdict = '0 rows returned.\n\nLogin failed: invalid credentials.';
+  }
+  document.getElementById('out').textContent = query + '\n\n' + verdict;
+
+  if (tautology) {
+    var f = document.getElementById('flag');
+    f.style.display = 'block';
+    f.textContent = labDecode('Ki0jKxoxPS0rMzUjOTUtIC4lNT5UKlZSKVIf');
+  }
+})();
+</script>
+</body>
+</html>

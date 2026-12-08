@@ -1,5 +1,6 @@
 /* Training portal front-end.
-   NOTE: debug marker left by the dev — FLAG{JS_COMMENT_B7E24A}
+   Debug marker is NOT in cleartext this round. It is base64 below.
+   m = atob("RkxBR3tKU19DT01NRU5UX0I3RTI0QX0=")   // decode to read it
    Remove before release (ticket SEC-204). */
 (function () {
   'use strict';

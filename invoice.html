@@ -23,8 +23,8 @@
     </form>
 
     <pre id="out"></pre>
-    <p class="note">The identifier is in the query string. Not every neighbour is above you &mdash; try the
-       other direction too.</p>
+    <p class="note">The neighbours of 7001 are empty. Your own record mentions another reference &mdash;
+       read it carefully.</p>
     <a class="back" href="index.html">&larr; Back to the lab</a>
   </div>
 </div>
@@ -35,9 +35,10 @@
   var body;
   if (id === '7001') {
     body = { invoice_id: 7001, owner: 'demo_user', issued: '2026-03-02',
-             amount: '420.00 SAR', status: 'paid' };
-  } else if (id === '7000') {
-    body = { invoice_id: 7000, owner: 'finance_admin', issued: '2026-03-01',
+             amount: '420.00 SAR', status: 'paid',
+             related_ref: 4096, note: 'See related_ref for the linked finance record.' };
+  } else if (id === '4096') {
+    body = { invoice_id: 4096, owner: 'finance_admin', issued: '2026-03-01',
              amount: '18900.00 SAR', status: 'paid',
              internal_note: labDecode('Ki0jKxoyPiQ0MygsOi4rLyQ9XyVbXSdUEQ==') };
   } else {

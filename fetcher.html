@@ -25,8 +25,8 @@
     <pre id="out">// the response the server received appears here</pre>
     <div id="flag" class="flagbox" style="display:none"></div>
 
-    <p class="note">There is no <span class="mono">/internal/flag</span> this time. Fetch the loopback root,
-       read the service index, and request whichever internal path holds the secret.</p>
+    <p class="note">A filter now blocks <span class="mono">127.0.0.1</span> and <span class="mono">localhost</span>.
+       There are other ways to name the loopback interface. Then discover the right internal path.</p>
     <a class="back" href="index.html">&larr; Back to the lab</a>
   </div>
 </div>
@@ -37,13 +37,19 @@
   document.getElementById('u').value = raw;
   var out = document.getElementById('out'), url = raw.trim(), low = url.toLowerCase(), body;
 
-  var loopback = /^(https?:\/\/)?(127\.0\.0\.1|localhost|0\.0\.0\.0|\[::1\]|::1)(:\d+)?(\/|$)/.test(low)
-                 || low.charAt(0) === '/';
+  /* Naive SSRF filter: block the two obvious loopback spellings only. */
+  var blocked = /127\.0\.0\.1|localhost/.test(low);
+
+  /* Other loopback spellings the filter forgot. */
+  var altLoopback = /(^|\/\/)(0\.0\.0\.0|\[::1\]|::1|0177\.0\.0\.1|2130706433)(:\d+)?(\/|$)/.test(low)
+                    || low.charAt(0) === '/';
   var path = low.replace(/^(https?:\/\/)?[^/]*/, '') || '/';
 
   if (url === '') {
     body = 'HTTP/1.1 400 Bad Request\n\nError: the url parameter is empty.';
-  } else if (!loopback) {
+  } else if (blocked) {
+    body = 'HTTP/1.1 403 Forbidden\n\n[SSRF filter] host "127.0.0.1"/"localhost" is not allowed.';
+  } else if (!altLoopback) {
     body = 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n' +
            '<html><body><h1>Example page</h1>' +
            '<p>Fetched from the public internet by the server. Nothing sensitive here.</p>' +
@@ -56,8 +62,6 @@
     f.textContent = labDecode('Ki0jKxoxPzMkMyAmISgsM1QnXVImWxw=');
   } else if (/^\/internal\/health\/?$/.test(path)) {
     body = 'HTTP/1.1 200 OK\n\n{"status":"ok","uptime_s":41122}';
-  } else if (/^\/internal\/flag\/?$/.test(path)) {
-    body = 'HTTP/1.1 404 Not Found\n\nNo such endpoint. (The secret moved; check the index.)';
   } else {
     body = 'HTTP/1.1 200 OK\nContent-Type: text/plain\n\n' +
            'Internal service index (loopback interface only)\n' +
