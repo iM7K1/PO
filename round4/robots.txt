@@ -1,0 +1,7 @@
+# lab.local - crawler directives
+User-agent: *
+Disallow: /private/old-site/
+Disallow: /admin/
+Allow: /
+
+Sitemap: /sitemap.xml

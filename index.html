@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Web Security CTF — Round 4 (Harder)</title>
+<title>Web Security CTF — Round 5 (Shuffled)</title>
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/lab.js"></script>
 </head>
@@ -11,8 +11,8 @@
 <div class="wrap">
 
   <div class="bar">
-    <h1>Web Security CTF &mdash; Round 4 <span style="font-size:.7rem;color:var(--gold)">HARDER</span></h1>
-    <p>Same ten questions &middot; each flag needs one extra step now (a filter, a second decode, a non-obvious id) &middot; 1.5 points each</p>
+    <h1>Web Security CTF &mdash; Round 5 <span style="font-size:.7rem;color:var(--gold)">SHUFFLED</span></h1>
+    <p>Same ten questions &middot; different order, fresh flags, new hiding spots &middot; 1.5 points each</p>
     <div class="statrow">
       <div><div class="stat" id="score">0.0</div><small>Score / 15</small></div>
       <div><div class="stat" id="solvedN">0</div><small>Solved / 10</small></div>
@@ -32,94 +32,96 @@
 </div>
 
 <script>
+/* Same ten vulnerability types as the first lab, listed in a new order. */
 var CHALLENGES = [
-  { n: 1, title: 'View Source Code', cat: 'Web reconnaissance', dif: 'Easy+',
-    hash: 'f341b9182b8c0dea',
-    scenario: '<b>SCENARIO:</b> The portal links a script, and the marker is inside it &mdash; but this time it ' +
-      'is not in cleartext. <b>MISSION:</b> Open the script, find the encoded marker, decode it, and submit the flag.',
-    links: [['Inspect page', 'source.html', true]],
-    hints: ['Open <code>assets/portal.js</code>. The comment holds a base64 string, not a FLAG.',
-            'Decode the <code>atob("...")</code> argument (run it in the console, or any base64 decoder).'] },
-
-  { n: 2, title: 'Invoice IDOR', cat: 'Broken access control', dif: 'Intermediate',
-    hash: 'a3af441ed2cc633c',
-    scenario: '<b>SCENARIO:</b> A billing portal returns your receipt 7001. Its neighbours are empty, but your ' +
-      'own record references another one. <b>MISSION:</b> Follow that reference to the receipt that is not yours ' +
-      'and recover the flag.',
-    links: [['My receipt', 'invoice.html?id=7001', true]],
-    hints: ['Read your own receipt (7001) carefully &mdash; it contains a <code>related_ref</code> number.',
-            'Request that id: <code>invoice.html?id=4096</code>. No ownership check, so it is handed over.'] },
-
-  { n: 3, title: 'Base64 Decoding', cat: 'Encoding vs encryption', dif: 'Easy+',
-    hash: 'b0edb9efe1ac2da9',
-    scenario: '<b>SCENARIO:</b> An evidence note hides a base64 value in a data attribute &mdash; and it was ' +
-      'encoded twice. <b>MISSION:</b> Decode it fully to reveal the flag.',
-    links: [['Open ticket page', 'note.html', true]],
-    hints: ['Read the <code>data-note</code> attribute, then decode it once. The result is still base64.',
-            'Decode a second time: <code>atob(atob(value))</code>. Layered encoding is still not encryption.'] },
-
-  { n: 4, title: 'SQL Injection', cat: 'Injection &amp; databases', dif: 'Intermediate+',
-    hash: '761a600375d6c9b1',
-    scenario: '<b>SCENARIO:</b> The login strips <code>--</code> comments AND a WAF blocks a space-padded ' +
-      '<code>OR</code>. <b>MISSION:</b> Still force the WHERE clause true, capture the flag, and explain why ' +
-      'blacklist filters fail.',
-    links: [['Open admin login', 'login.html', true]],
-    hints: ["The filter only blocks <code>&nbsp;or&nbsp;</code> with real spaces. Hide them, or avoid OR entirely.",
-            "Use <code>'/**/OR/**/'1'='1</code> (comment instead of spaces) or <code>'||'1'='1</code>. Parameters would defeat all of these."] },
-
-  { n: 5, title: 'Terminal Explorer', cat: 'Linux filesystem', dif: 'Easy+',
-    hash: 'fb562e232cf5f81f',
-    scenario: '<b>SCENARIO:</b> No secret file on disk; the value is an environment variable, and it is stored ' +
-      'base64. <b>MISSION:</b> Print the environment, decode the value, and submit the flag.',
-    links: [['Open terminal', 'terminal.html', true]],
-    hints: ['Run <code>env</code>. One variable ends in <code>_B64</code>.',
-            'Its value is base64 &mdash; decode it (<code>atob</code> or any decoder) to get the FLAG.'] },
-
-  { n: 6, title: 'SSRF', cat: 'Server-side requests', dif: 'Intermediate+',
-    hash: '7c2eaeb3aac7b3f5',
-    scenario: '<b>SCENARIO:</b> A filter now blocks <code>127.0.0.1</code> and <code>localhost</code>. ' +
-      '<b>MISSION:</b> Reach the loopback another way, discover the internal endpoint, and fetch the secret.',
+  { n: 1, title: 'SSRF', cat: 'Server-side requests', dif: 'Intermediate',
+    hash: 'fa54433879d301bc',
+    scenario: '<b>SCENARIO:</b> A link-preview tool fetches any URL from the application server. An internal ' +
+      'endpoint is meant for the server only. <b>MISSION:</b> Make the server request its loopback secret and ' +
+      'recover the flag. Explain why the server reaches what your browser cannot.',
     links: [['Open fetcher', 'fetcher.html', true]],
-    hints: ['The loopback has other spellings: <code>0.0.0.0</code>, <code>[::1]</code>, or the decimal <code>2130706433</code>.',
-            'Fetch e.g. <code>http://0.0.0.0:8765/</code> to read the index, then <code>http://0.0.0.0:8765/internal/admin-token</code>.'] },
+    hints: ['Fetch <code>http://127.0.0.1:8765/</code> first and read the listed services.',
+            'Then fetch <code>http://127.0.0.1:8765/internal/service-key</code>.'] },
 
-  { n: 7, title: 'Reflected XSS', cat: 'Client-side injection', dif: 'Intermediate+',
-    hash: 'd919ee79ba89903d',
-    scenario: '<b>SCENARIO:</b> Your query is reflected into <code>value="..."</code>, but a filter strips ' +
-      '<code>&lt;script</code> and <code>onerror</code>. <b>MISSION:</b> Run <code>alert(1)</code> with a vector ' +
-      'the filter missed, and recover the flag.',
-    links: [['Open help search', 'search.html', true]],
-    hints: ['Break out of the attribute first (<code>"&gt;</code>), then use a tag/handler that is not script or onerror.',
-            'Try <code>"&gt;&lt;svg onload=alert(1)&gt;</code> or <code>"&gt;&lt;input autofocus onfocus=alert(1)&gt;</code>. Defense: encode output; do not blacklist.'] },
+  { n: 2, title: 'Base64 Decoding', cat: 'Encoding vs encryption', dif: 'Easy',
+    hash: 'ed016f9218d5e840',
+    scenario: '<b>SCENARIO:</b> A ticket includes a string the sender calls "encrypted". <b>MISSION:</b> ' +
+      'Decode it, submit the flag, and explain why Base64 gives no confidentiality.',
+    extra: '<p style="font-size:.84rem;color:var(--mut);margin:0 0 6px">Encoded string:</p>' +
+           '<pre style="margin:0 0 12px">RkxBR3tKVVNUX0VOQ09ESU5HXzdGMzRCOH0=</pre>',
+    links: [['Open ticket page', 'note.html', true]],
+    hints: ['No key is involved. Use any decoder or <code>atob("...")</code> in the console.',
+            'The trailing <code>=</code> is padding. Encoding is for transport, not secrecy.'] },
 
-  { n: 8, title: 'Robots.txt Discovery', cat: 'Web enumeration', dif: 'Easy+',
-    hash: 'a289159cbdac4e62',
-    scenario: '<b>SCENARIO:</b> robots.txt hides a path, but the directory index no longer shows the flag &mdash; ' +
-      'it is inside the backup file. <b>MISSION:</b> Follow the path, open the .bak file, and read the flag.',
-    links: [['Inspect robots.txt', 'robots.txt', true]],
-    hints: ['robots.txt points to <code>private/old-site/</code>. Open it, but the listing only names files.',
-            'Open <code>private/old-site/export.sql.bak</code> itself; the flag is a comment line inside the dump.'] },
+  { n: 3, title: 'Terminal Explorer', cat: 'Linux filesystem', dif: 'Easy',
+    hash: '32d7cd1ae23021a4',
+    scenario: '<b>SCENARIO:</b> A restricted shell hides the evidence file with a leading dot. <b>MISSION:</b> ' +
+      'List all files including dotfiles and read the hidden one.',
+    links: [['Open terminal', 'terminal.html', true]],
+    hints: ['Use <code>help</code>, then <code>ls -la</code>, then <code>cat .flag</code>.',
+            'Plain <code>ls</code> skips dot-prefixed names; <code>-a</code> shows them. A dot is not a permission.'] },
 
-  { n: 9, title: 'CSRF', cat: 'Session security', dif: 'Intermediate',
-    hash: 'b70c7d0d60e07643',
-    scenario: '<b>SCENARIO:</b> The bank rejects GET and accepts only POST, still authorising by cookie. ' +
-      '<b>MISSION:</b> Open the bank for a session, then the untrusted page, and let its auto-submitting POST form ' +
-      'forge the transfer and reveal the flag.',
+  { n: 4, title: 'CSRF', cat: 'Session security', dif: 'Intermediate',
+    hash: '9bd19c9527bb49b3',
+    scenario: '<b>SCENARIO:</b> A demo bank performs transfers via a GET link, authorised by the cookie alone. ' +
+      '<b>MISSION:</b> Open the bank for a session, open the untrusted page, follow the link, and observe the ' +
+      'forged transfer and flag.',
     links: [['Open demo bank', 'bank.html', true], ['Open untrusted page', 'attacker.html', true]],
-    hints: ['A GET link now returns 405. The attacker page must submit a form.',
-            'Open the bank first (session), then the untrusted page &mdash; its hidden form auto-submits a POST. Defenses: anti-CSRF tokens, SameSite cookies.'] },
+    hints: ['Open the bank first (session exists), then the untrusted page and click its link.',
+            'The bank changes state on GET and checks only the cookie. Defenses: anti-CSRF tokens, SameSite cookies.'] },
 
-  { n: 10, title: 'Student Record IDOR', cat: 'Privacy &amp; authorization', dif: 'Intermediate',
-    hash: '4df83ca5496c8767',
-    scenario: '<b>SCENARIO:</b> A grades portal shows your record 305. The neighbours are empty, but your record ' +
-      'names a lab partner. <b>MISSION:</b> Reach that record and recover its flag.',
+  { n: 5, title: 'View Source Code', cat: 'Web reconnaissance', dif: 'Easy',
+    hash: 'ca9d292477c7ac8c',
+    scenario: '<b>SCENARIO:</b> A portal shows a plain welcome, but a marker is left in the page head where ' +
+      'visitors rarely look. <b>MISSION:</b> Find the complete FLAG{...} in the source and explain why ' +
+      'front-end markup is not secure storage.',
+    links: [['Inspect page', 'source.html', true]],
+    hints: ['View Page Source (Ctrl/Cmd&#8209;U) and look at the <code>&lt;meta&gt;</code> tags in the head.',
+            'One <code>&lt;meta&gt;</code> has a debug marker in its <code>content</code> attribute.'] },
+
+  { n: 6, title: 'Student Record IDOR', cat: 'Privacy &amp; authorization', dif: 'Intermediate',
+    hash: 'e98c4947ad9501df',
+    scenario: '<b>SCENARIO:</b> A grades portal shows your record 305 from the query string. <b>MISSION:</b> ' +
+      'Reach a classmate\'s record and recover its flag. Note why a personal-data leak is worse than a billing one.',
     links: [['Open my record', 'student.html?id=305', true]],
-    hints: ['Read your own record (305); it has a <code>lab_partner_id</code> field.',
-            'Request that id: <code>student.html?id=288</code>. Direct object reference, no ownership check, personal data exposed.'] }
+    hints: ['Change the <code>id</code> from 305 to 306.',
+            'Direct object reference with no ownership check; the exposed record holds another person\'s data.'] },
+
+  { n: 7, title: 'SQL Injection', cat: 'Injection &amp; databases', dif: 'Intermediate',
+    hash: '125e3e613b009625',
+    scenario: '<b>SCENARIO:</b> An admin login glues your input into its query. <b>MISSION:</b> Change the WHERE ' +
+      'clause so the login succeeds, capture the flag, and explain how parameterized queries stop it.',
+    links: [['Open admin login', 'login.html', true]],
+    hints: ["Username <code>admin' --</code> (with a trailing space), any password.",
+            "The quote ends the string and <code>--</code> comments out the password check. Parameters keep input as data."] },
+
+  { n: 8, title: 'Robots.txt Discovery', cat: 'Web enumeration', dif: 'Easy',
+    hash: '3e3d552bb7f88165',
+    scenario: '<b>SCENARIO:</b> An admin tried to hide a backup via robots.txt. <b>MISSION:</b> Read robots.txt, ' +
+      'follow the disallowed path, and grab the flag. Explain why robots.txt is not access control.',
+    links: [['Inspect robots.txt', 'robots.txt', true]],
+    hints: ['Open robots.txt, then open the path in its Disallow line.',
+            'It points to <code>/backup/</code>. Open that directory; the flag is in the listing.'] },
+
+  { n: 9, title: 'Reflected XSS', cat: 'Client-side injection', dif: 'Intermediate',
+    hash: 'db93afab83d8cfbd',
+    scenario: '<b>SCENARIO:</b> A search tool echoes your query into the page body with no encoding. ' +
+      '<b>MISSION:</b> Run <code>alert(1)</code> in the lab, recover the flag, and name one defense.',
+    links: [['Open help search', 'search.html', true]],
+    hints: ['Your text is written as HTML, not text. Give it a tag that executes.',
+            '<code>&lt;script&gt;alert(1)&lt;/script&gt;</code> or <code>&lt;img src=x onerror=alert(1)&gt;</code>. Defense: contextual output encoding + CSP.'] },
+
+  { n: 10, title: 'Invoice IDOR', cat: 'Broken access control', dif: 'Intermediate',
+    hash: '1fae12692b1d6a33',
+    scenario: '<b>SCENARIO:</b> A billing portal returns your invoice 5001 from the URL. <b>MISSION:</b> Reach ' +
+      'an invoice that is not yours and recover the flag. State the missing ownership check.',
+    links: [['My invoice', 'invoice.html?id=5001', true]],
+    hints: ['Your invoice is 5001. Try the next number up.',
+            'Invoice 5002 belongs to another user yet is returned. The API never checks it belongs to you.'] }
 ];
 
-var STATE = labStore.get('ctf_round4_v1', null) || { solved: {}, hints: {}, left: 70 * 60, running: false };
-function persist() { labStore.set('ctf_round4_v1', STATE); }
+var STATE = labStore.get('ctf_round5_v1', null) || { solved: {}, hints: {}, left: 70 * 60, running: false };
+function persist() { labStore.set('ctf_round5_v1', STATE); }
 
 function cardHTML(c) {
   var links = (c.links || []).map(function (l) {
@@ -194,7 +196,7 @@ function submit(n) {
 
 document.getElementById('rbtn').addEventListener('click', function () {
   if (!confirm('Clear all progress and reset the timer?')) { return; }
-  labStore.set('ctf_round4_v1', null);
+  labStore.set('ctf_round5_v1', null);
   labStore.set('bank_session', null);
   location.reload();
 });

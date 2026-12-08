@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training Portal</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lab.js"></script>
+</head>
+<body>
+<div class="app">
+  <script>labUrlBar('/source');</script>
+
+  <div class="page">
+    <h1>Welcome to the Training Portal</h1>
+    <p class="sub-t">Session: <span class="mono">guest</span> &middot; Role: <span class="mono">read-only</span></p>
+
+    <p id="status">Loading&hellip;</p>
+
+    <!-- Nothing hidden in this HTML. The behaviour lives in the linked script. -->
+
+    <p class="note">The page comment is empty this time. The welcome text is written by a script the page
+       loads &mdash; open that script file directly and read it.</p>
+
+    <a class="back" href="index.html">&larr; Back to the lab</a>
+  </div>
+</div>
+<!-- the behaviour (and the marker) is in this linked file: -->
+<script src="assets/portal.js"></script>
+</body>
+</html>

@@ -1,69 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Course Search</title>
-<link rel="stylesheet" href="assets/style.css">
-<script src="assets/lab.js"></script>
+<link rel="stylesheet" href="assets/style.css"><script src="assets/lab.js"></script>
 <script>
-/* Lab instrumentation: notice when injected script actually runs in this document. */
-var xssFired = false;
-var nativeAlert = window.alert;
-window.alert = function (v) {
-  xssFired = true;
-  try { nativeAlert.call(window, v); } catch (e) {}
-  reveal();
-};
-function reveal() {
-  var el = document.getElementById('flag');
-  if (!el) { return; }
-  el.style.display = 'block';
-  el.textContent = 'Script executed in the page context. ' +
-    labDecode('Ki0jKxo6PzI9LTU2PiggOTUnM1ggWlUjXBw=');
-}
-</script>
-</head>
-<body>
-<div class="app">
-  <script>labUrlBar('/search?q=' + labEscape(labParam('q', '')));</script>
-
+var xssFired=false, nativeAlert=window.alert;
+window.alert=function(v){ xssFired=true; try{nativeAlert.call(window,v);}catch(e){} reveal(); };
+function reveal(){ var el=document.getElementById('flag'); if(!el) return; el.style.display='block';
+  el.textContent='Script executed in the page context. '+labDecode('Ki0jKxogIyU7MzMnKi0nLzU9WCBbXSJREQ=='); }
+</script></head>
+<body><div class="app">
+  <script>labUrlBar('/search?q='+labEscape(labParam('q','')));</script>
   <div class="page">
     <h1>Course Search</h1>
-    <p class="sub-t">Your last query is reflected into the search box value. A basic filter runs first.</p>
-
+    <p class="sub-t">Your query is written straight into the page body, unencoded.</p>
     <form method="get" action="search.html">
-      <div class="row" id="formrow">
-<script>
-/* Reflected into an ATTRIBUTE, after a naive blacklist that strips the obvious payloads. */
-(function () {
-  var q = labParam('q', '');
-  /* Hardened: remove "<script" and "onerror" (case-insensitive). Other vectors survive. */
-  var filtered = q.replace(/<script/gi, '').replace(/onerror/gi, '');
-  document.write('<input type="text" name="q" class="mono" value="' + filtered +
-    '" aria-label="query" style="flex:1">');
-})();
-</script>
-        <button class="btn send" type="submit">Search</button>
-      </div>
+      <div class="row"><input type="text" name="q" id="q" class="mono" placeholder="search term" aria-label="query">
+      <button class="btn send" type="submit">Search</button></div>
     </form>
-
-    <p style="font-size:.88rem;color:var(--mut)" id="results"></p>
+    <div id="results">
+<script>(function(){ var q=labParam('q'); if(q!==null){ document.write('<p>You searched for: '+q+'</p>'); document.write('<p style="color:#8fa6b5">No results found.</p>'); } })();</script>
+    </div>
     <div id="flag" class="flagbox" style="display:none"></div>
-
-    <p class="note">The filter only removes <span class="mono">&lt;script</span> and
-       <span class="mono">onerror</span>. Break out of the attribute and use a vector it did not think of.</p>
+    <p class="note">Your text becomes part of the HTML. Supply a tag that runs code.</p>
     <a class="back" href="index.html">&larr; Back to the lab</a>
-  </div>
-</div>
-<script>
-(function () {
-  var q = labParam('q');
-  if (q !== null && q !== '') {
-    document.getElementById('results').textContent = 'No courses matched your query.';
-  }
-  if (xssFired) { reveal(); }
-})();
-</script>
-</body>
-</html>
+  </div></div>
+<script>document.getElementById('q').value=labParam('q',''); if(xssFired) reveal();</script>
+</body></html>

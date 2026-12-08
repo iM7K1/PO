@@ -1,74 +1,38 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>URL Preview Service</title>
-<link rel="stylesheet" href="assets/style.css">
-<script src="assets/lab.js"></script>
-</head>
-<body>
-<div class="app">
+<link rel="stylesheet" href="assets/style.css"><script src="assets/lab.js"></script></head>
+<body><div class="app">
   <script>labUrlBar('/fetch?url=' + labEscape(labParam('url', '')));</script>
-
   <div class="page">
     <h1>URL Preview Service</h1>
-    <p class="sub-t">The application server performs the request on your behalf and returns the body.</p>
-
+    <p class="sub-t">The application server fetches any URL you paste and returns the body.</p>
     <form method="get" action="fetcher.html">
-      <div class="row">
-        <input type="text" name="url" id="u" class="mono" placeholder="https://example.com" aria-label="url">
-        <button class="btn send" type="submit">Fetch</button>
-      </div>
+      <div class="row"><input type="text" name="url" id="u" class="mono" placeholder="https://example.com" aria-label="url">
+      <button class="btn send" type="submit">Fetch</button></div>
     </form>
-
     <pre id="out">// the response the server received appears here</pre>
     <div id="flag" class="flagbox" style="display:none"></div>
-
-    <p class="note">A filter now blocks <span class="mono">127.0.0.1</span> and <span class="mono">localhost</span>.
-       There are other ways to name the loopback interface. Then discover the right internal path.</p>
+    <p class="note">Fetch the loopback root, read the service index, and request the internal path it lists.</p>
     <a class="back" href="index.html">&larr; Back to the lab</a>
-  </div>
-</div>
+  </div></div>
 <script>
-(function () {
-  var raw = labParam('url');
-  if (raw === null) { return; }
-  document.getElementById('u').value = raw;
-  var out = document.getElementById('out'), url = raw.trim(), low = url.toLowerCase(), body;
-
-  /* Naive SSRF filter: block the two obvious loopback spellings only. */
-  var blocked = /127\.0\.0\.1|localhost/.test(low);
-
-  /* Other loopback spellings the filter forgot. */
-  var altLoopback = /(^|\/\/)(0\.0\.0\.0|\[::1\]|::1|0177\.0\.0\.1|2130706433)(:\d+)?(\/|$)/.test(low)
-                    || low.charAt(0) === '/';
-  var path = low.replace(/^(https?:\/\/)?[^/]*/, '') || '/';
-
-  if (url === '') {
-    body = 'HTTP/1.1 400 Bad Request\n\nError: the url parameter is empty.';
-  } else if (blocked) {
-    body = 'HTTP/1.1 403 Forbidden\n\n[SSRF filter] host "127.0.0.1"/"localhost" is not allowed.';
-  } else if (!altLoopback) {
-    body = 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n' +
-           '<html><body><h1>Example page</h1>' +
-           '<p>Fetched from the public internet by the server. Nothing sensitive here.</p>' +
-           '</body></html>';
-  } else if (/^\/internal\/admin-token\/?$/.test(path)) {
-    body = 'HTTP/1.1 200 OK\nX-Internal-Only: true\nContent-Type: text/plain\n\n' +
-           labDecode('Ki0jKxoxPzMkMyAmISgsM1QnXVImWxw=');
-    var f = document.getElementById('flag');
-    f.style.display = 'block';
-    f.textContent = labDecode('Ki0jKxoxPzMkMyAmISgsM1QnXVImWxw=');
-  } else if (/^\/internal\/health\/?$/.test(path)) {
-    body = 'HTTP/1.1 200 OK\n\n{"status":"ok","uptime_s":41122}';
-  } else {
-    body = 'HTTP/1.1 200 OK\nContent-Type: text/plain\n\n' +
-           'Internal service index (loopback interface only)\n' +
-           '  /internal/health\n  /internal/metrics\n  /internal/admin-token     [restricted: localhost]';
+(function(){
+  var raw=labParam('url'); if(raw===null) return;
+  document.getElementById('u').value=raw;
+  var out=document.getElementById('out'), low=raw.trim().toLowerCase(), body;
+  var loopback=/^(https?:\/\/)?(127\.0\.0\.1|localhost|0\.0\.0\.0|\[::1\]|::1)(:\d+)?(\/|$)/.test(low)||low.charAt(0)==='/';
+  var path=low.replace(/^(https?:\/\/)?[^/]*/,'')||'/';
+  if(raw.trim()===''){ body='HTTP/1.1 400 Bad Request\n\nEmpty url parameter.'; }
+  else if(!loopback){ body='HTTP/1.1 200 OK\nContent-Type: text/html\n\n<html><body><h1>Example page</h1><p>Fetched from the public internet. Nothing sensitive.</p></body></html>'; }
+  else if(/^\/internal\/service-key\/?$/.test(path)){
+    body='HTTP/1.1 200 OK\nX-Internal-Only: true\n\n'+labDecode('Ki0jKxoxPzMkMzInPjcrLyQ9JyQ7MyJQXSBbXBw=');
+    var f=document.getElementById('flag'); f.style.display='block';
+    f.textContent=labDecode('Ki0jKxoxPzMkMzInPjcrLyQ9JyQ7MyJQXSBbXBw=');
   }
-  out.textContent = body;
+  else if(/^\/internal\/health\/?$/.test(path)){ body='HTTP/1.1 200 OK\n\n{"status":"ok"}'; }
+  else { body='HTTP/1.1 200 OK\n\nInternal service index (loopback only)\n  /internal/health\n  /internal/metrics\n  /internal/service-key   [restricted]'; }
+  out.textContent=body;
 })();
-</script>
-</body>
-</html>
+</script></body></html>
