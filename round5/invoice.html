@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billing API</title>
+<link rel="stylesheet" href="assets/style.css"><script src="assets/lab.js"></script></head>
+<body><div class="app">
+  <script>labUrlBar('/api/invoice?id='+labEscape(labParam('id','5001')));</script>
+  <div class="page">
+    <h1>Billing API</h1>
+    <p class="sub-t">GET /api/invoice &middot; authenticated as <span class="mono">demo_user</span></p>
+    <form method="get" action="invoice.html">
+      <div class="row"><input type="text" name="id" class="mono" value="" id="idf" aria-label="invoice id">
+      <button class="btn send" type="submit">Send request</button></div>
+    </form>
+    <pre id="out"></pre>
+    <p class="note">The id is in the query string. Try the next invoice up.</p>
+    <a class="back" href="index.html">&larr; Back to the lab</a>
+  </div></div>
+<script>
+(function(){
+  var id=labParam('id','5001'); document.getElementById('idf').value=id; var b;
+  if(id==='5001') b={invoice_id:5001,owner:'demo_user',amount:'420.00 SAR',status:'paid'};
+  else if(id==='5002') b={invoice_id:5002,owner:'finance_admin',amount:'18900.00 SAR',status:'paid',internal_note:labDecode('Ki0jKxosKTk2MygsOi4rLyQ9XSVXWiNSEQ==')};
+  else b={error:'invoice not found',id:id};
+  document.getElementById('out').textContent='HTTP/1.1 '+(b.error?'404 Not Found':'200 OK')+'\nContent-Type: application/json\n\n'+labJSON(b);
+})();
+</script></body></html>

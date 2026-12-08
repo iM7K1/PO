@@ -2,15 +2,15 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Training Portal</title>
-<meta name="x-debug-marker" content="FLAG{META_TAG_LEAK_3E72F1}">
+<meta name="x-debug-marker" content="RkxBR3tNRVRBX1RBR19MRUFLXzNFNzJGMX0=">
 <link rel="stylesheet" href="assets/style.css"><script src="assets/lab.js"></script></head>
 <body><div class="app">
   <script>labUrlBar('/source');</script>
   <div class="page">
     <h1>Welcome to the Training Portal</h1>
     <p class="sub-t">Session: <span class="mono">guest</span></p>
-    <p>No comment this round. The marker is in the page head, where visitors rarely look.</p>
-    <p class="note">Open View Page Source (Ctrl/Cmd&#8209;U) and read the <span class="mono">&lt;meta&gt;</span>
-      tags in the &lt;head&gt;. One of them carries the flag.</p>
+    <p>The marker is in a meta tag again &mdash; but it is base64 this round, not cleartext.</p>
+    <p class="note">View Page Source, read the <span class="mono">x-debug-marker</span> meta content, then
+      base64-decode it to get the FLAG.</p>
     <a class="back" href="index.html">&larr; Back to the lab</a>
   </div></div></body></html>

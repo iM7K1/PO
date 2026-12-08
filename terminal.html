@@ -17,17 +17,23 @@
 <script>
 (function(){
   var term=document.getElementById('term'), input=document.getElementById('cmd'), hist=[], hi=0;
-  var FS={'notes.txt':'Nothing useful here. Remember to check for dotfiles.',
-          '.flag':labDecode('Ki0jKxoqJSUmKS89KC42KiguKT5XLVdbKVMf')};
+  var FS={'notes.txt':'Nothing in the home directory. Check the vault folder.',
+          'vault/.key':labDecode('Ki0jKxoqJSUmKS89KC42KiguKT5XLVdbKVMf')};
+  var DIRS={'':['notes.txt','vault'],'vault':['.key']};
   function run(c){
     c=c.trim(); if(c==='') return null;
     if(c==='help') return 'Available: help, pwd, ls, ls -la, cat <file>, whoami, clear';
     if(c==='pwd') return '/home/student';
     if(c==='whoami') return 'student';
-    if(c==='ls') return 'notes.txt';
-    if(/^ls\s+-(a|la|al|l|lah?)$/.test(c)) return '.  ..  .flag  notes.txt';
+    var lsm=c.match(/^ls(?:\s+-(?:a|la|al|l|lah?))?(?:\s+(\S+))?$/);
+    if(lsm){
+      var dir=(lsm[1]||'').replace(/\/$/,''); var showAll=/-/.test(c);
+      if(!Object.prototype.hasOwnProperty.call(DIRS,dir)) return 'ls: '+lsm[1]+': No such file or directory';
+      var items=DIRS[dir].filter(function(x){ return showAll || x.charAt(0)!=='.'; });
+      return (showAll?'.  ..  ':'')+items.join('  ');
+    }
     var m=c.match(/^cat\s+(\S+)$/);
-    if(m) return Object.prototype.hasOwnProperty.call(FS,m[1])?FS[m[1]]:'cat: '+m[1]+': No such file or directory';
+    if(m){ var k=m[1].replace(/^\.\//,''); return Object.prototype.hasOwnProperty.call(FS,k)?FS[k]:'cat: '+m[1]+': No such file or directory'; }
     if(c==='clear'){ term.textContent=''; return null; }
     return 'sh: command not found: '+c.split(' ')[0];
   }

@@ -4,7 +4,7 @@
 <title>Lab Bank</title>
 <link rel="stylesheet" href="assets/style.css"><script src="assets/lab.js"></script></head>
 <body><div class="app">
-  <script>labUrlBar('/bank'+(labParam('to')?'/transfer?to='+labEscape(labParam('to'))+'&amount='+labEscape(labParam('amount','0')):''));</script>
+  <script>labUrlBar('/bank'+(labParam('to')?'/transfer (POST)':''));</script>
   <div class="page">
     <h1>Lab Bank <span style="font-size:.8rem;color:var(--mut);font-weight:400">[simulated]</span></h1>
     <p class="sub-t" id="sess">checking session&hellip;</p>
@@ -14,22 +14,23 @@
       <a class="btn" href="attacker.html" target="_blank" rel="noopener">Open the untrusted page</a>
       <button class="btn" type="button" onclick="labStore.set('bank_session',null);location.href='bank.html'">Log out</button>
     </div>
-    <p class="note">Transfers go over a plain GET link and are authorised by the cookie alone.</p>
+    <p class="note">Transfers now require POST, still authorised by cookie alone. A GET link is rejected.</p>
     <a class="back" href="index.html">&larr; Back to the lab</a>
   </div></div>
 <script>
 (function(){
-  var to=labParam('to'), amount=parseFloat(labParam('amount','0'))||0;
+  var to=labParam('to'), amount=parseFloat(labParam('amount','0'))||0, method=(labParam('_method','GET')||'GET').toUpperCase();
   var s=labStore.get('bank_session',null), out=document.getElementById('out'), sess=document.getElementById('sess');
   if(!s&&!to){ s={sid:'demo-4b19',account:'DEMO-0042',balance:5000,transfers:[]}; labStore.set('bank_session',s); }
   if(!s){ sess.textContent='no active session'; out.textContent='HTTP/1.1 401 Unauthorized\n\nOpen the bank normally first.'; return; }
   if(to){
+    if(method!=='POST'){ sess.textContent='Signed in · sid='+s.sid;
+      out.textContent='GET /bank/transfer?to='+to+'\n\nHTTP/1.1 405 Method Not Allowed\n\nTransfers require POST.'; return; }
     s.balance-=amount; s.transfers.unshift(amount.toFixed(2)+' SAR -> '+to+'   [SIMULATED]'); labStore.set('bank_session',s);
-    var f=document.getElementById('flag'); f.style.display='block';
-    f.textContent=labDecode('Ki0jKxolKTU9ODMjIjIkKTM9VCVTWSJWEQ==');
+    var f=document.getElementById('flag'); f.style.display='block'; f.textContent=labDecode('Ki0jKxolKTU9ODMjIjIkKTM9VCVTWSJWEQ==');
   }
   sess.textContent='Signed in · cookie sid='+s.sid+' (SameSite=None)';
-  out.textContent=(to?'GET /bank/transfer?to='+to+'&amount='+amount.toFixed(2)+'\nCookie: sid='+s.sid+'  <- sent automatically\nCSRF token: (none)\n\nHTTP/1.1 200 OK Transfer accepted.\n\n':'')+
+  out.textContent=(to?'POST /bank/transfer  (to='+to+'&amount='+amount.toFixed(2)+')\nCookie: sid='+s.sid+'  <- sent automatically\nCSRF token: (none)\n\nHTTP/1.1 200 OK Transfer accepted.\n\n':'')+
     'Account:  '+s.account+'\nBalance:  '+s.balance.toFixed(2)+' SAR\nTransfers:\n'+(s.transfers.length?'  '+s.transfers.join('\n  '):'  none');
 })();
 </script></body></html>

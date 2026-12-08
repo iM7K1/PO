@@ -13,14 +13,14 @@
       <button class="btn send" type="submit">Send request</button></div>
     </form>
     <pre id="out"></pre>
-    <p class="note">The id is in the query string. Try the next record.</p>
+    <p class="note">Neighbours of 305 are empty. Your own record names a lab partner &mdash; follow it.</p>
     <a class="back" href="index.html">&larr; Back to the lab</a>
   </div></div>
 <script>
 (function(){
   var id=labParam('id','305'); document.getElementById('idf').value=id; var b;
-  if(id==='305') b={id:305,name:'demo student',major:'Computer Science',gpa:3.4};
-  else if(id==='306') b={id:306,name:'peer student',major:'Cybersecurity',gpa:3.8,private_note:labDecode('Ki0jKxoyKSQwMzMnLy4wKD5ULlVaKFYf')};
+  if(id==='305') b={id:305,name:'demo student',major:'Computer Science',gpa:3.4,lab_partner_id:288};
+  else if(id==='288') b={id:288,name:'peer student',major:'Cybersecurity',gpa:3.8,private_note:labDecode('Ki0jKxoyKSQwMzMnLy4wKD5ULlVaKFYf')};
   else b={error:'record not found',id:id};
   document.getElementById('out').textContent='HTTP/1.1 '+(b.error?'404 Not Found':'200 OK')+'\nContent-Type: application/json\n\n'+labJSON(b);
 })();

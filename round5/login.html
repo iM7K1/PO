@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff Login</title>
+<link rel="stylesheet" href="assets/style.css"><script src="assets/lab.js"></script></head>
+<body><div class="app">
+  <script>labUrlBar('/login');</script>
+  <div class="page">
+    <h1>Staff Login</h1>
+    <p class="sub-t">Legacy portal &middot; query built by string concatenation</p>
+    <form method="get" action="login.html">
+      <div class="row"><input type="text" name="username" id="u" class="mono" placeholder="username" autocomplete="off"></div>
+      <div class="row"><input type="password" name="password" id="p" class="mono" placeholder="password" autocomplete="off">
+      <button class="btn send" type="submit">Log in</button></div>
+    </form>
+    <pre id="out">// the query built on the server is echoed here</pre>
+    <div id="flag" class="flagbox" style="display:none"></div>
+    <p class="note">Close the username string and comment out the password check.</p>
+    <a class="back" href="index.html">&larr; Back to the lab</a>
+  </div></div>
+<script>
+(function(){
+  var u=labParam('username'), p=labParam('password'); if(u===null) return;
+  document.getElementById('u').value=u; document.getElementById('p').value=p||'';
+  var q="SELECT id, role FROM users WHERE username='"+u+"' AND password='"+(p||'')+"'";
+  var bypass=/^\s*admin'\s*(--|#)/i.test(u)||/'\s*or\s*'?1'?\s*=\s*'?1/i.test(u);
+  var verdict=bypass?'-- the comment/tautology removed the password check\nLogin OK. Welcome, admin.':
+    (u==='demo'&&p==='demo'?'Login OK. Welcome, demo.':'Login failed: invalid credentials.');
+  document.getElementById('out').textContent=q+'\n\n'+verdict;
+  if(bypass){ var f=document.getElementById('flag'); f.style.display='block'; f.textContent=labDecode('Ki0jKxohICAxPyghMzIzICg9VSJRXCBXEQ=='); }
+})();
+</script></body></html>

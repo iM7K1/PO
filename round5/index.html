@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Security CTF — Round 5 (Shuffled)</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lab.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="bar">
+    <h1>Web Security CTF &mdash; Round 5 <span style="font-size:.7rem;color:var(--gold)">SHUFFLED</span></h1>
+    <p>Same ten questions &middot; different order, fresh flags, new hiding spots &middot; 1.5 points each</p>
+    <div class="statrow">
+      <div><div class="stat" id="score">0.0</div><small>Score / 15</small></div>
+      <div><div class="stat" id="solvedN">0</div><small>Solved / 10</small></div>
+      <div class="spacer"></div>
+      <div style="text-align:right"><div class="stat" id="clock">70:00</div><small>Timer</small></div>
+      <button class="btn" type="button" id="tbtn">Start</button>
+      <button class="btn" type="button" id="rbtn">Reset progress</button>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    Educational practice lab &middot; every "server" here is simulated in your browser.<br>
+    Progress is stored locally in this browser only.
+  </footer>
+</div>
+
+<script>
+/* Same ten vulnerability types as the first lab, listed in a new order. */
+var CHALLENGES = [
+  { n: 1, title: 'SSRF', cat: 'Server-side requests', dif: 'Intermediate',
+    hash: 'fa54433879d301bc',
+    scenario: '<b>SCENARIO:</b> A link-preview tool fetches any URL from the application server. An internal ' +
+      'endpoint is meant for the server only. <b>MISSION:</b> Make the server request its loopback secret and ' +
+      'recover the flag. Explain why the server reaches what your browser cannot.',
+    links: [['Open fetcher', 'fetcher.html', true]],
+    hints: ['Fetch <code>http://127.0.0.1:8765/</code> first and read the listed services.',
+            'Then fetch <code>http://127.0.0.1:8765/internal/service-key</code>.'] },
+
+  { n: 2, title: 'Base64 Decoding', cat: 'Encoding vs encryption', dif: 'Easy',
+    hash: 'ed016f9218d5e840',
+    scenario: '<b>SCENARIO:</b> A ticket includes a string the sender calls "encrypted". <b>MISSION:</b> ' +
+      'Decode it, submit the flag, and explain why Base64 gives no confidentiality.',
+    extra: '<p style="font-size:.84rem;color:var(--mut);margin:0 0 6px">Encoded string:</p>' +
+           '<pre style="margin:0 0 12px">RkxBR3tKVVNUX0VOQ09ESU5HXzdGMzRCOH0=</pre>',
+    links: [['Open ticket page', 'note.html', true]],
+    hints: ['No key is involved. Use any decoder or <code>atob("...")</code> in the console.',
+            'The trailing <code>=</code> is padding. Encoding is for transport, not secrecy.'] },
+
+  { n: 3, title: 'Terminal Explorer', cat: 'Linux filesystem', dif: 'Easy',
+    hash: '32d7cd1ae23021a4',
+    scenario: '<b>SCENARIO:</b> A restricted shell hides the evidence file with a leading dot. <b>MISSION:</b> ' +
+      'List all files including dotfiles and read the hidden one.',
+    links: [['Open terminal', 'terminal.html', true]],
+    hints: ['Use <code>help</code>, then <code>ls -la</code>, then <code>cat .flag</code>.',
+            'Plain <code>ls</code> skips dot-prefixed names; <code>-a</code> shows them. A dot is not a permission.'] },
+
+  { n: 4, title: 'CSRF', cat: 'Session security', dif: 'Intermediate',
+    hash: '9bd19c9527bb49b3',
+    scenario: '<b>SCENARIO:</b> A demo bank performs transfers via a GET link, authorised by the cookie alone. ' +
+      '<b>MISSION:</b> Open the bank for a session, open the untrusted page, follow the link, and observe the ' +
+      'forged transfer and flag.',
+    links: [['Open demo bank', 'bank.html', true], ['Open untrusted page', 'attacker.html', true]],
+    hints: ['Open the bank first (session exists), then the untrusted page and click its link.',
+            'The bank changes state on GET and checks only the cookie. Defenses: anti-CSRF tokens, SameSite cookies.'] },
+
+  { n: 5, title: 'View Source Code', cat: 'Web reconnaissance', dif: 'Easy',
+    hash: 'ca9d292477c7ac8c',
+    scenario: '<b>SCENARIO:</b> A portal shows a plain welcome, but a marker is left in the page head where ' +
+      'visitors rarely look. <b>MISSION:</b> Find the complete FLAG{...} in the source and explain why ' +
+      'front-end markup is not secure storage.',
+    links: [['Inspect page', 'source.html', true]],
+    hints: ['View Page Source (Ctrl/Cmd&#8209;U) and look at the <code>&lt;meta&gt;</code> tags in the head.',
+            'One <code>&lt;meta&gt;</code> has a debug marker in its <code>content</code> attribute.'] },
+
+  { n: 6, title: 'Student Record IDOR', cat: 'Privacy &amp; authorization', dif: 'Intermediate',
+    hash: 'e98c4947ad9501df',
+    scenario: '<b>SCENARIO:</b> A grades portal shows your record 305 from the query string. <b>MISSION:</b> ' +
+      'Reach a classmate\'s record and recover its flag. Note why a personal-data leak is worse than a billing one.',
+    links: [['Open my record', 'student.html?id=305', true]],
+    hints: ['Change the <code>id</code> from 305 to 306.',
+            'Direct object reference with no ownership check; the exposed record holds another person\'s data.'] },
+
+  { n: 7, title: 'SQL Injection', cat: 'Injection &amp; databases', dif: 'Intermediate',
+    hash: '125e3e613b009625',
+    scenario: '<b>SCENARIO:</b> An admin login glues your input into its query. <b>MISSION:</b> Change the WHERE ' +
+      'clause so the login succeeds, capture the flag, and explain how parameterized queries stop it.',
+    links: [['Open admin login', 'login.html', true]],
+    hints: ["Username <code>admin' --</code> (with a trailing space), any password.",
+            "The quote ends the string and <code>--</code> comments out the password check. Parameters keep input as data."] },
+
+  { n: 8, title: 'Robots.txt Discovery', cat: 'Web enumeration', dif: 'Easy',
+    hash: '3e3d552bb7f88165',
+    scenario: '<b>SCENARIO:</b> An admin tried to hide a backup via robots.txt. <b>MISSION:</b> Read robots.txt, ' +
+      'follow the disallowed path, and grab the flag. Explain why robots.txt is not access control.',
+    links: [['Inspect robots.txt', 'robots.txt', true]],
+    hints: ['Open robots.txt, then open the path in its Disallow line.',
+            'It points to <code>/backup/</code>. Open that directory; the flag is in the listing.'] },
+
+  { n: 9, title: 'Reflected XSS', cat: 'Client-side injection', dif: 'Intermediate',
+    hash: 'db93afab83d8cfbd',
+    scenario: '<b>SCENARIO:</b> A search tool echoes your query into the page body with no encoding. ' +
+      '<b>MISSION:</b> Run <code>alert(1)</code> in the lab, recover the flag, and name one defense.',
+    links: [['Open help search', 'search.html', true]],
+    hints: ['Your text is written as HTML, not text. Give it a tag that executes.',
+            '<code>&lt;script&gt;alert(1)&lt;/script&gt;</code> or <code>&lt;img src=x onerror=alert(1)&gt;</code>. Defense: contextual output encoding + CSP.'] },
+
+  { n: 10, title: 'Invoice IDOR', cat: 'Broken access control', dif: 'Intermediate',
+    hash: '1fae12692b1d6a33',
+    scenario: '<b>SCENARIO:</b> A billing portal returns your invoice 5001 from the URL. <b>MISSION:</b> Reach ' +
+      'an invoice that is not yours and recover the flag. State the missing ownership check.',
+    links: [['My invoice', 'invoice.html?id=5001', true]],
+    hints: ['Your invoice is 5001. Try the next number up.',
+            'Invoice 5002 belongs to another user yet is returned. The API never checks it belongs to you.'] }
+];
+
+var STATE = labStore.get('ctf_round5_v1', null) || { solved: {}, hints: {}, left: 70 * 60, running: false };
+function persist() { labStore.set('ctf_round5_v1', STATE); }
+
+function cardHTML(c) {
+  var links = (c.links || []).map(function (l) {
+    return '<a class="btn' + (l === c.links[0] ? ' go' : '') + '" href="' + l[1] +
+           '" target="_blank" rel="noopener">' + l[0] + '</a>';
+  }).join('');
+  return '<div class="card" id="card' + c.n + '">' +
+      '<div class="chead"><span class="n">Challenge ' + (c.n < 10 ? '0' + c.n : c.n) +
+        '</span><span class="p">1.5 pts</span></div>' +
+      '<h2>' + c.title + '</h2>' +
+      '<div class="meta">' + c.cat + ' &middot; ' + c.dif + '</div>' +
+      '<div class="scn">' + c.scenario + '</div>' +
+      (c.extra || '') +
+      '<div class="btns">' + links +
+        '<button class="btn" type="button" data-hint="' + c.n + '">Show hint</button></div>' +
+      '<div id="hints' + c.n + '"></div>' +
+      '<div class="sub">' +
+        '<input type="text" class="mono" id="in' + c.n + '" placeholder="FLAG{...}" data-flag="' + c.n + '">' +
+        '<button class="btn send" type="button" data-submit="' + c.n + '" id="btn' + c.n + '">Submit</button>' +
+      '</div><div id="msg' + c.n + '"></div></div>';
+}
+document.getElementById('grid').innerHTML = CHALLENGES.map(cardHTML).join('');
+
+function drawHints(n) {
+  var c = CHALLENGES[n - 1], shown = Math.min(STATE.hints[n] || 0, c.hints.length);
+  document.getElementById('hints' + n).innerHTML = c.hints.slice(0, shown).map(function (h, i) {
+    return '<div class="hint"><strong>Hint ' + (i + 1) + ':</strong> ' + h + '</div>';
+  }).join('');
+}
+
+function drawScore() {
+  var count = 0;
+  CHALLENGES.forEach(function (c) {
+    if (!STATE.solved[c.n]) { return; }
+    count++;
+    document.getElementById('card' + c.n).classList.add('solved');
+    var b = document.getElementById('btn' + c.n);
+    if (b && b.tagName === 'BUTTON') {
+      var s = document.createElement('span');
+      s.className = 'badge'; s.id = b.id; s.innerHTML = 'Solved &#10003;';
+      b.parentNode.replaceChild(s, b);
+      document.getElementById('in' + c.n).readOnly = true;
+    }
+  });
+  document.getElementById('solvedN').textContent = count;
+  document.getElementById('score').textContent = (count * 1.5).toFixed(1);
+}
+
+document.getElementById('grid').addEventListener('click', function (e) {
+  var t = e.target;
+  if (t.dataset && t.dataset.hint) {
+    var n = +t.dataset.hint;
+    STATE.hints[n] = Math.min((STATE.hints[n] || 0) + 1, CHALLENGES[n - 1].hints.length);
+    persist(); drawHints(n);
+  }
+  if (t.dataset && t.dataset.submit) { submit(+t.dataset.submit); }
+});
+document.getElementById('grid').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.flag) { submit(+e.target.dataset.flag); }
+});
+
+function submit(n) {
+  var val = document.getElementById('in' + n).value.trim(), msg = document.getElementById('msg' + n);
+  if (!val) { return; }
+  if (labHash(val.toUpperCase()) === CHALLENGES[n - 1].hash) {
+    STATE.solved[n] = true; persist(); drawScore();
+    msg.className = 'ok'; msg.textContent = 'Correct! +1.5 points.';
+  } else {
+    msg.className = 'bad'; msg.textContent = 'Not correct. Keep digging.';
+  }
+}
+
+document.getElementById('rbtn').addEventListener('click', function () {
+  if (!confirm('Clear all progress and reset the timer?')) { return; }
+  labStore.set('ctf_round5_v1', null);
+  labStore.set('bank_session', null);
+  location.reload();
+});
+
+function fmt(s) { return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + (s % 60)).slice(-2); }
+var tbtn = document.getElementById('tbtn'), clock = document.getElementById('clock');
+tbtn.textContent = STATE.running ? 'Pause' : 'Start';
+clock.textContent = fmt(STATE.left);
+tbtn.addEventListener('click', function () {
+  STATE.running = !STATE.running; tbtn.textContent = STATE.running ? 'Pause' : 'Start'; persist();
+});
+setInterval(function () {
+  if (STATE.running && STATE.left > 0) { STATE.left--; persist(); }
+  clock.textContent = STATE.left > 0 ? fmt(STATE.left) : '00:00';
+}, 1000);
+
+CHALLENGES.forEach(function (c) { if (STATE.hints[c.n]) { drawHints(c.n); } });
+drawScore();
+</script>
+</body>
+</html>

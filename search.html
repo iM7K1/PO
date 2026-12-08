@@ -13,16 +13,26 @@ function reveal(){ var el=document.getElementById('flag'); if(!el) return; el.st
   <script>labUrlBar('/search?q='+labEscape(labParam('q','')));</script>
   <div class="page">
     <h1>Course Search</h1>
-    <p class="sub-t">Your query is written straight into the page body, unencoded.</p>
+    <p class="sub-t">Your query is written into the page body after a naive blacklist runs.</p>
     <form method="get" action="search.html">
       <div class="row"><input type="text" name="q" id="q" class="mono" placeholder="search term" aria-label="query">
       <button class="btn send" type="submit">Search</button></div>
     </form>
     <div id="results">
-<script>(function(){ var q=labParam('q'); if(q!==null){ document.write('<p>You searched for: '+q+'</p>'); document.write('<p style="color:#8fa6b5">No results found.</p>'); } })();</script>
+<script>
+(function(){
+  var q=labParam('q');
+  if(q!==null){
+    var filtered=q.replace(/<script/gi,'').replace(/onerror/gi,'');
+    document.write('<p>You searched for: '+filtered+'</p>');
+    document.write('<p style="color:#8fa6b5">No results found.</p>');
+  }
+})();
+</script>
     </div>
     <div id="flag" class="flagbox" style="display:none"></div>
-    <p class="note">Your text becomes part of the HTML. Supply a tag that runs code.</p>
+    <p class="note">The filter only removes <span class="mono">&lt;script</span> and
+      <span class="mono">onerror</span>. Use a different tag or handler.</p>
     <a class="back" href="index.html">&larr; Back to the lab</a>
   </div></div>
 <script>document.getElementById('q').value=labParam('q',''); if(xssFired) reveal();</script>

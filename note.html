@@ -7,16 +7,27 @@
   <script>labUrlBar('/incident/evidence');</script>
   <div class="page">
     <h1>Incident Evidence</h1>
-    <p class="sub-t">Case 2026-220 &middot; a string the sender called "encrypted"</p>
-    <pre class="mono" id="blob">RkxBR3tKVVNUX0VOQ09ESU5HXzdGMzRCOH0=</pre>
-    <div class="btns" style="margin-top:12px"><button class="btn" type="button" id="dec">Decode it for me</button></div>
+    <p class="sub-t">Case 2026-220 &middot; a string the sender called "double-protected"</p>
+    <pre class="mono" id="blob">Umt4QlIzdEtWVk5VWDBWT1EwOUVTVTVIWHpkR016UkNPSDA9</pre>
+    <div class="btns" style="margin-top:12px">
+      <button class="btn" type="button" id="d1">Decode once</button>
+      <button class="btn" type="button" id="d2">Decode again</button>
+    </div>
     <pre id="out" style="display:none"></pre>
-    <p class="note">No key is involved. Base64 is reversible by anyone &mdash; it is encoding, not encryption.</p>
+    <p class="note">One decode returns another base64 string &mdash; it was encoded twice. Layered encoding
+      is still not encryption.</p>
     <a class="back" href="index.html">&larr; Back to the lab</a>
   </div></div>
 <script>
-document.getElementById('dec').addEventListener('click',function(){
-  var t=document.getElementById('blob').textContent.trim(), o=document.getElementById('out');
-  o.style.display='block'; o.textContent='atob("'+t+'")\n\n'+atob(t);
-});
+(function(){
+  var raw=document.getElementById('blob').textContent.trim(), o=document.getElementById('out');
+  function fits(s){ try{ atob(s); return /^[A-Za-z0-9+/=]+$/.test(s.trim()); }catch(e){ return false; } }
+  document.getElementById('d1').addEventListener('click',function(){
+    o.style.display='block'; var once=atob(raw);
+    o.textContent='atob(blob)\n\n'+once+(fits(once)?'\n\n(still base64 - decode again)':'');
+  });
+  document.getElementById('d2').addEventListener('click',function(){
+    o.style.display='block'; o.textContent='atob(atob(blob))\n\n'+atob(atob(raw));
+  });
+})();
 </script></body></html>

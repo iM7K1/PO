@@ -7,7 +7,7 @@
   <script>labUrlBar('/login');</script>
   <div class="page">
     <h1>Staff Login</h1>
-    <p class="sub-t">Legacy portal &middot; query built by string concatenation</p>
+    <p class="sub-t">Hardened legacy portal &middot; comment stripping + a naive WAF</p>
     <form method="get" action="login.html">
       <div class="row"><input type="text" name="username" id="u" class="mono" placeholder="username" autocomplete="off"></div>
       <div class="row"><input type="password" name="password" id="p" class="mono" placeholder="password" autocomplete="off">
@@ -15,7 +15,8 @@
     </form>
     <pre id="out">// the query built on the server is echoed here</pre>
     <div id="flag" class="flagbox" style="display:none"></div>
-    <p class="note">Close the username string and comment out the password check.</p>
+    <p class="note">The <span class="mono">--</span> trick is stripped and a space-padded OR is blocked.
+      Hide the spaces or use <span class="mono">||</span>.</p>
     <a class="back" href="index.html">&larr; Back to the lab</a>
   </div></div>
 <script>
@@ -23,10 +24,16 @@
   var u=labParam('username'), p=labParam('password'); if(u===null) return;
   document.getElementById('u').value=u; document.getElementById('p').value=p||'';
   var q="SELECT id, role FROM users WHERE username='"+u+"' AND password='"+(p||'')+"'";
-  var bypass=/^\s*admin'\s*(--|#)/i.test(u)||/'\s*or\s*'?1'?\s*=\s*'?1/i.test(u);
-  var verdict=bypass?'-- the comment/tautology removed the password check\nLogin OK. Welcome, admin.':
-    (u==='demo'&&p==='demo'?'Login OK. Welcome, demo.':'Login failed: invalid credentials.');
+  var waf=/\sor\s/i.test(u);
+  var orBypass=/'(\s|\/\*+\*\/|\+)*or(\s|\/\*+\*\/|\+)*'?1'?\s*=\s*'?1/i.test(u)||/'\/\*+\*\/or\/\*+\*\/'1'='1/i.test(u);
+  var concat=/'\s*\|\|\s*'?1'?\s*=\s*'?1/i.test(u)||/'\s*\|\|\s*'1'\s*=\s*'1/i.test(u);
+  var taut=(!waf&&orBypass)||concat;
+  var verdict;
+  if(taut) verdict='-- tautology forced the WHERE clause true; first user returned\nLogin OK. Welcome, admin.';
+  else if(waf) verdict='[WAF] Request blocked: pattern " or " not allowed. Hide the spaces (/**/) or use ||.';
+  else if(u==='demo'&&p==='demo') verdict='Login OK. Welcome, demo.';
+  else verdict='Login failed: invalid credentials.';
   document.getElementById('out').textContent=q+'\n\n'+verdict;
-  if(bypass){ var f=document.getElementById('flag'); f.style.display='block'; f.textContent=labDecode('Ki0jKxohICAxPyghMzIzICg9VSJRXCBXEQ=='); }
+  if(taut){ var f=document.getElementById('flag'); f.style.display='block'; f.textContent=labDecode('Ki0jKxohICAxPyghMzIzICg9VSJRXCBXEQ=='); }
 })();
 </script></body></html>

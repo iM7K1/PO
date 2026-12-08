@@ -1,0 +1,5 @@
+# lab.local - crawler directives
+User-agent: *
+Disallow: /backup/
+Disallow: /admin/
+Allow: /

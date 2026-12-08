@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Portal API</title>
+<link rel="stylesheet" href="assets/style.css"><script src="assets/lab.js"></script></head>
+<body><div class="app">
+  <script>labUrlBar('/api/student?id='+labEscape(labParam('id','305')));</script>
+  <div class="page">
+    <h1>Student Portal API</h1>
+    <p class="sub-t">GET /api/student &middot; signed in as record <span class="mono">305</span></p>
+    <form method="get" action="student.html">
+      <div class="row"><input type="text" name="id" class="mono" value="" id="idf" aria-label="student id">
+      <button class="btn send" type="submit">Send request</button></div>
+    </form>
+    <pre id="out"></pre>
+    <p class="note">The id is in the query string. Try the next record.</p>
+    <a class="back" href="index.html">&larr; Back to the lab</a>
+  </div></div>
+<script>
+(function(){
+  var id=labParam('id','305'); document.getElementById('idf').value=id; var b;
+  if(id==='305') b={id:305,name:'demo student',major:'Computer Science',gpa:3.4};
+  else if(id==='306') b={id:306,name:'peer student',major:'Cybersecurity',gpa:3.8,private_note:labDecode('Ki0jKxoyKSQwMzMnLy4wKD5ULlVaKFYf')};
+  else b={error:'record not found',id:id};
+  document.getElementById('out').textContent='HTTP/1.1 '+(b.error?'404 Not Found':'200 OK')+'\nContent-Type: application/json\n\n'+labJSON(b);
+})();
+</script></body></html>
